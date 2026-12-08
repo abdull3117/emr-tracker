@@ -795,8 +795,64 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
 
+  // ---------- Dashboard: EMR Groups product showcase with a 3D tilt ----------
+  var SHOW_CSS = [
+    ".emr-show{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:26px;align-items:center;overflow:hidden}",
+    ".emr-show .stage{perspective:900px;display:flex;justify-content:center;padding:8px 0}",
+    ".emr-show .poster{width:100%;max-width:280px;border-radius:12px;cursor:zoom-in;transform-style:preserve-3d;transform:rotateY(-16deg) rotateX(5deg);transition:transform .25s ease-out,box-shadow .25s;box-shadow:18px 22px 36px rgba(10,40,20,.32),2px 2px 0 rgba(255,255,255,.4) inset;will-change:transform;position:relative}",
+    ".emr-show .poster img{display:block;width:100%;border-radius:12px}",
+    ".emr-show .poster::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 38%);mix-blend-mode:screen}",
+    ".emr-show .poster:hover{box-shadow:0 30px 50px rgba(10,40,20,.38)}",
+    ".emr-show h2{font-size:1.2rem;margin:0 0 4px} .emr-show .lines{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}",
+    ".emr-show .lines span{font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);box-shadow:0 2px 0 rgba(31,109,76,.25);transform:translateZ(0)}",
+    ".emr-show .lines span b{font-weight:700;color:var(--ink)}",
+    "@media (max-width:640px){.emr-show{grid-template-columns:1fr;gap:12px} .emr-show .poster{max-width:220px}}",
+    "@media (prefers-reduced-motion:reduce){.emr-show .poster{transform:none!important;transition:none}}",
+    ".emr-lightbox{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}",
+    ".emr-lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}"
+  ].join("\n");
+  var PRODUCT_LINES = [
+    ["Granulated NPK", "17:17:17 · 20:20:0 · 12:12:12 · 20:0:10"],
+    ["Organic", "City & vermi compost · PROM · bio manure"],
+    ["NPK hand mixing", "No. 18 · 12 · 10 · 7"],
+    ["Soil conditioner", "CMS · PROM"],
+    ["Liquid pesticides", "Bristo range"],
+    ["Liquid bio", "My Humic, Amino, Flora…"]
+  ];
+  function buildShowcase() {
+    var panel = document.getElementById("panel-dashboard");
+    if (!panel || document.getElementById("emrShowcase")) return;
+    var st = document.createElement("style"); st.textContent = SHOW_CSS; document.head.appendChild(st);
+    var card = document.createElement("div");
+    card.className = "card emr-show"; card.id = "emrShowcase";
+    card.innerHTML = '<div class="stage"><div class="poster" role="button" tabindex="0" aria-label="Open the EMR Groups product poster"><img src="emr-products.jpg" alt="EMR Groups product range poster" loading="lazy"></div></div>' +
+      '<div><h2>EMR Groups · Raja Agro Industries</h2><div class="muted">Trusted agricultural solutions since 1970. Tap the poster to see it full size.</div>' +
+      '<div class="lines">' + PRODUCT_LINES.map(function (l) { return "<span><b>" + esc(l[0]) + "</b> · " + esc(l[1]) + "</span>"; }).join("") + "</div></div>";
+    panel.insertBefore(card, panel.firstChild);
+    var poster = card.querySelector(".poster"), rest = "rotateY(-16deg) rotateX(5deg)";
+    function tilt(e) {
+      var r = poster.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e;
+      var x = (pt.clientX - r.left) / r.width - 0.5, y = (pt.clientY - r.top) / r.height - 0.5;
+      poster.style.transform = "rotateY(" + (x * 22).toFixed(1) + "deg) rotateX(" + (-y * 18).toFixed(1) + "deg) scale(1.03)";
+    }
+    poster.addEventListener("mousemove", tilt);
+    poster.addEventListener("mouseleave", function () { poster.style.transform = rest; });
+    poster.addEventListener("touchmove", tilt, { passive: true });
+    poster.addEventListener("touchend", function () { poster.style.transform = rest; });
+    function open() {
+      var lb = document.createElement("div"); lb.className = "emr-lightbox";
+      lb.innerHTML = '<img src="emr-products.jpg" alt="EMR Groups product range poster">';
+      lb.addEventListener("click", function () { lb.remove(); });
+      document.addEventListener("keydown", function k(ev) { if (ev.key === "Escape") { lb.remove(); document.removeEventListener("keydown", k); } });
+      document.body.appendChild(lb);
+    }
+    poster.addEventListener("click", open);
+    poster.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  }
+
   // ---------- start ----------
   function start() {
+    buildShowcase();
     if (!buildShell()) return;
     var m = /^#erp-([a-z]+)/.exec(location.hash);
     if (m && modByKey(m[1])) {
