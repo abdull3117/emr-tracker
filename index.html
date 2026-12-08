@@ -158,6 +158,9 @@
     border: 1px solid var(--border); background: #fff; color: var(--ink-2); cursor: pointer;
   }
   .logout-btn:hover { color: var(--bad); border-color: var(--bad); }
+  .install-btn { color: #fff; background: #1f6d4c; border-color: #1f6d4c; }
+  .install-btn:hover { color: #fff; background: #185a3e; border-color: #185a3e; }
+  @media (display-mode: standalone) { .install-btn { display: none !important; } }
 
   .fy-bar {
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -647,6 +650,7 @@
     <div class="topbar-right">
       <span class="live-clock" id="liveClock"></span>
       <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusText">Connecting&hellip;</span></span>
+      <button type="button" class="logout-btn install-btn" id="installBtn" hidden title="Install EMR Tracker as an app on this device">&#x2B07; Install app</button>
       <button type="button" class="view-toggle" id="viewToggle" title="Switch between compact and normal size"></button>
       <button type="button" class="logout-btn" id="logoutBtn">Log out</button>
     </div>
@@ -9003,5 +9007,36 @@
 })();
 </script>
 
+<script>
+/* Installable app: register the service worker and show an "Install app" button */
+(function () {
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("SW registration failed", e); });
+    });
+  }
+  var btn = document.getElementById("installBtn");
+  if (!btn) return;
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (standalone) return;
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferred = e; btn.hidden = false;
+  });
+  window.addEventListener("appinstalled", function () { deferred = null; btn.hidden = true; });
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS) btn.hidden = false;
+  btn.addEventListener("click", function () {
+    if (deferred) {
+      deferred.prompt();
+      deferred.userChoice.finally(function () { deferred = null; btn.hidden = true; });
+    } else if (isIOS) {
+      alert("To install on iPhone/iPad: open this page in Safari, tap the Share button, then choose \"Add to Home Screen\".");
+    } else {
+      alert("To install: open the browser menu (\u22EE) and choose \"Install app\" or \"Add to Home screen\".");
+    }
+  });
+})();
+</script>
 </body>
 </html>
