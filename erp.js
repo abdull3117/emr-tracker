@@ -598,7 +598,7 @@
   function svg(path) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + "</svg>"; }
 
   function buildShell() {
-    var st = document.createElement("style"); st.textContent = CSS + "\n" + SIDE_CSS; document.head.appendChild(st);
+    var st = document.createElement("style"); st.textContent = CSS + "\n" + SIDE_CSS + "\n" + FONT_CSS; loadFont(); document.head.appendChild(st);
     var app = document.getElementById("appRoot"); if (!app) return false;
 
     buildSide(app);
@@ -1137,6 +1137,30 @@
     });
     sync();
   }
+  // ---------- typeface: larger, more stylish text across the tracker ----------
+  var FONT_CSS = [
+    "html[data-erp-rail]{font-size:16px} html[data-erp-rail][data-view='compact']{font-size:15.5px} html[data-erp-rail][data-view='normal']{font-size:17px}",
+    "html[data-erp-rail] .app,html[data-erp-rail] .emr-side,html[data-erp-rail] .emr-menu-btn,html[data-erp-rail] .mg-hero,html[data-erp-rail] .mg-launch button,html[data-erp-rail] .emr-lightbox{font-family:'Plus Jakarta Sans','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important}",
+    "html[data-erp-rail] .app input,html[data-erp-rail] .app select,html[data-erp-rail] .app button,html[data-erp-rail] .app textarea{font-family:inherit}",
+    "html[data-erp-rail] .card h2{font-size:1.12rem;font-weight:700;letter-spacing:-.01em}",
+    "html[data-erp-rail] .kpi .label{font-size:.7rem;font-weight:600;letter-spacing:.06em}",
+    "html[data-erp-rail] .kpi .value,html[data-erp-rail][data-view='compact'] .kpi .value{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}",
+    "html[data-erp-rail] .kpi-row,html[data-erp-rail][data-view='compact'] .kpi-row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}",
+    "html[data-erp-rail] table{font-size:.86rem} html[data-erp-rail] thead th{font-size:.7rem;font-weight:700}",
+    "html[data-erp-rail] .emr-side .it{font-size:.86rem} html[data-erp-rail] .emr-side .grp{font-size:.62rem} html[data-erp-rail] .emr-side .head b{font-size:1rem;font-weight:800}",
+    "html[data-erp-rail] .emr-crumb b{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}",
+    "html[data-erp-rail] .mg-top h2{font-size:1.7rem;font-weight:800;letter-spacing:-.02em} html[data-erp-rail] .mg-card .v{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}",
+    "html[data-erp-rail] .erp-head h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}",
+    "@media (max-width:900px){html[data-erp-rail] .mg-card .v{font-size:1.15rem} html[data-erp-rail] .mg-top h2{font-size:1.4rem}}"
+  ].join("\n");
+  function loadFont() {
+    if (document.getElementById("emrFont")) return;
+    var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = "https://fonts.gstatic.com"; pc.crossOrigin = ""; document.head.appendChild(pc);
+    var l = document.createElement("link"); l.id = "emrFont"; l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+    document.head.appendChild(l);
+  }
+
   // ---------- start ----------
   function start() {
     buildMagic();
