@@ -419,7 +419,7 @@
     ".emr-side .head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)}",
     ".emr-side .head .logo3d{width:40px;height:40px;flex:none;perspective:300px;display:block}",
     ".emr-side .head .logo3d img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 2px #e8b84a,0 0 0 3px #8a6414,0 0 12px rgba(242,193,78,.5),0 4px 8px rgba(0,0,0,.45);animation:sideLogo 5s ease-in-out infinite}",
-    "@keyframes sideLogo{0%,100%{transform:rotateY(-16deg) translateY(0)}50%{transform:rotateY(16deg) translateY(-2px)}}",
+    "@keyframes sideLogo{0%,100%{transform:rotateY(-16deg) rotateZ(-4deg) translateY(0)}25%{transform:rotateZ(3deg) translateY(-2px)}50%{transform:rotateY(16deg) rotateZ(4deg) translateY(0)}75%{transform:rotateZ(-3deg) translateY(-2px)}}",
     "html[data-side-mini] .emr-side .head .logo3d{width:36px;height:36px}",
     ".emr-side .head b{display:block;font-size:.92rem;font-weight:700;color:#fff;letter-spacing:.01em} .emr-side .head small{display:block;font-size:.64rem;color:rgba(207,224,214,.6);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}",
     ".emr-side .find{padding:10px 12px 4px} .emr-side .find input{width:100%;box-sizing:border-box;font-family:inherit;font-size:.78rem;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 9px;outline:none} .emr-side .find input::placeholder{color:rgba(207,224,214,.5)} .emr-side .find input:focus{border-color:rgba(255,214,120,.6);background:rgba(255,255,255,.1)}",
@@ -1033,6 +1033,10 @@
     "@keyframes mgGrid{to{background-position:0 44px}}",
     ".mg-hero .dots i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bfffe0;box-shadow:0 0 8px #bfffe0;opacity:0;z-index:-1;animation:mgRise 7s linear infinite}",
     "@keyframes mgRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-220px);opacity:0}}",
+    ".mg-waves{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:-1;pointer-events:none;overflow:hidden}",
+    ".mg-waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%}",
+    ".mg-waves .w1{animation:mgWave 9s linear infinite;opacity:.8} .mg-waves .w2{animation:mgWave 13s linear infinite reverse;opacity:.65;bottom:-6px} .mg-waves .w3{animation:mgWave 18s linear infinite;opacity:.55;bottom:-12px}",
+    "@keyframes mgWave{from{transform:translateX(0)}to{transform:translateX(-50%)}}",
     ".mg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-right:150px;min-height:92px}",
     ".mg-logo{position:absolute;right:30px;top:16px;width:104px;height:104px;perspective:600px;z-index:1;cursor:pointer}",
     ".mg-logo .spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:mgLogoFloat 6s ease-in-out infinite}",
@@ -1041,7 +1045,7 @@
     ".mg-logo .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;mix-blend-mode:overlay;animation:mgShine 4.5s ease-in-out infinite}",
     ".mg-logo .shadow{position:absolute;left:22%;right:22%;bottom:-14px;height:10px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(5px);animation:mgShadow 6s ease-in-out infinite}",
     ".mg-logo:hover .spin{animation:mgLogoSpin 1.2s cubic-bezier(.3,.7,.3,1)}",
-    "@keyframes mgLogoFloat{0%,100%{transform:translateY(0) rotateY(-18deg) rotateX(6deg)}50%{transform:translateY(-10px) rotateY(18deg) rotateX(-4deg)}}",
+    "@keyframes mgLogoFloat{0%,100%{transform:translateY(0) rotateY(-18deg) rotateZ(-4deg)}25%{transform:translateY(-10px) rotateY(0) rotateZ(3deg)}50%{transform:translateY(0) rotateY(18deg) rotateZ(4deg)}75%{transform:translateY(-10px) rotateY(0) rotateZ(-3deg)}}",
     "@keyframes mgLogoSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}",
     "@keyframes mgShadow{0%,100%{transform:scaleX(1);opacity:.55}50%{transform:scaleX(.75);opacity:.3}}",
     "@keyframes mgShine{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}",
@@ -1105,6 +1109,9 @@
     var hero = document.createElement("div");
     hero.className = "mg-hero"; hero.id = "mgHero";
     hero.innerHTML = '<span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span><div class="floor"></div><div class="dots">' + dots + "</div>" +
+      '<div class="mg-waves">' + [["w1", "rgba(78,240,160,.45)"], ["w2", "rgba(111,184,255,.4)"], ["w3", "rgba(242,193,78,.35)"]].map(function (w) {
+        return '<svg class="' + w[0] + '" viewBox="0 0 2400 120" preserveAspectRatio="none"><path fill="' + w[1] + '" d="M0 70 C200 30 400 110 600 70 S1000 30 1200 70 S1600 110 1800 70 S2200 30 2400 70 V120 H0Z"/></svg>';
+      }).join("") + "</div>" +
       '<div class="mg-logo" title="EMR Groups · since 1970"><div class="spin"><img src="emr-logo-3d.png" alt="EMR Groups logo"></div><span class="shine"></span><span class="shadow"></span></div>' +
       '<div class="mg-top"><div><h2 id="mgGreet">' + greeting() + '</h2><div class="sub" id="mgSub"></div></div><span class="mg-live"><b></b>Live data</span></div>' +
       '<div class="mg-stage"><div class="mg-cards" id="mgCards">' +
