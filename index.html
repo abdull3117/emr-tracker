@@ -9012,7 +9012,7 @@
 (function () {
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function (e) { console.warn("SW registration failed", e); });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { r.update(); }).catch(function (e) { console.warn("SW registration failed", e); });
     });
   }
   var btn = document.getElementById("installBtn");
