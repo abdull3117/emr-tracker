@@ -328,6 +328,15 @@
     }
   ];
 
+  var MARKETING_ICON = '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a3 3 0 0 1 0 6M18 6.5a7 7 0 0 1 0 11"/>';
+  var BROCHURES = [
+    { file: "emr-products.jpg", title: "EMR Groups product range", sub: "Raja Agro Industries · all product lines on one page",
+      lines: ["Granulated NPK 17:17:17 · 20:20:0 · 12:12:12 · 20:0:10", "Organic: city & vermi compost, PROM, bio manure", "NPK hand mixing No. 18 · 12 · 10 · 7", "Soil conditioner: CMS, PROM", "Liquid pesticides: Bristo range", "Liquid bio: My Humic, Amino, Flora…"] }
+  ];
+  var PAGES = {
+    marketing: { key: "marketing", label: "Marketing", color: "linear-gradient(145deg,#e0609a,#a3306a)", icon: MARKETING_ICON, custom: renderMarketing, wire: wireMarketing }
+  };
+
   function engKpis(S) {
     var eq = S.rows("equipment").filter(function (r) { return r.status !== "Scrapped"; });
     var overdue = eq.filter(function (r) { return S.flags("equipment", r).some(function (f) { return f.cls === "bad"; }); }).length;
@@ -349,7 +358,7 @@
     if (!window.firebase || !window.__emrFirebaseApp) return null;
     try { return firebase.firestore(); } catch (e) { return null; }
   }
-  function modByKey(k) { for (var i = 0; i < MODULES.length; i++) if (MODULES[i].key === k) return MODULES[i]; return null; }
+  function modByKey(k) { if (PAGES[k]) return PAGES[k]; for (var i = 0; i < MODULES.length; i++) if (MODULES[i].key === k) return MODULES[i]; return null; }
   function regByKey(mod, k) { for (var i = 0; i < mod.registers.length; i++) if (mod.registers[i].key === k) return mod.registers[i]; return null; }
   function docIdFor(mod, reg, month) { return "erp__" + mod.key + "__" + reg.key + (reg.store === "monthly" ? "__" + month : ""); }
 
@@ -488,6 +497,7 @@
       var c = [["#4a90d9", "#235d97"], ["#e2a04a", "#a7661c"], ["#f2c230", "#b9820c"], ["#2bb3a6", "#137a70"]][i] || ["#888", "#555"];
       return ["erp:" + m.key, m.label, null, c[0], c[1], m.icon];
     })],
+    ["Marketing", [["erp:marketing", "Brochures", null, "#e0609a", "#a3306a", MARKETING_ICON]]],
     ["Admin", [
       ["review", "Manager Review", "review", "#e9a23b", "#a8650f"],
       ["settings", "Settings", "settings", "#7d8ba0", "#46546a"]
@@ -601,7 +611,7 @@
       if (push && /^#erp-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
       return;
     }
-    if (state.module !== mod.key) { state.module = mod.key; state.register = mod.registers[0].key; state.editing = null; state.search = ""; }
+    if (state.module !== mod.key) { state.module = mod.key; state.register = mod.registers ? mod.registers[0].key : null; state.editing = null; state.search = ""; }
     document.documentElement.setAttribute("data-erp", mod.key);
     syncSide();
     if (push) history.replaceState(null, "", "#erp-" + mod.key);
@@ -616,6 +626,7 @@
   function renderModule() {
     var mod = curMod(), root = document.getElementById("erpRoot");
     if (!mod || !root) return;
+    if (mod.custom) { root.innerHTML = mod.custom(); if (mod.wire) mod.wire(root); return; }
     var hasMonthly = mod.registers.some(function (r) { return r.store === "monthly"; });
     root.innerHTML =
       '<div class="erp-head"><div class="ico" style="background:' + mod.color + '">' + svg(mod.icon) + '</div>' +
@@ -929,64 +940,190 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
 
-  // ---------- Dashboard: EMR Groups product showcase with a 3D tilt ----------
-  var SHOW_CSS = [
-    ".emr-show{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:26px;align-items:center;overflow:hidden}",
-    ".emr-show .stage{perspective:900px;display:flex;justify-content:center;padding:8px 0}",
-    ".emr-show .poster{width:100%;max-width:280px;border-radius:12px;cursor:zoom-in;transform-style:preserve-3d;transform:rotateY(-16deg) rotateX(5deg);transition:transform .25s ease-out,box-shadow .25s;box-shadow:18px 22px 36px rgba(10,40,20,.32),2px 2px 0 rgba(255,255,255,.4) inset;will-change:transform;position:relative}",
-    ".emr-show .poster img{display:block;width:100%;border-radius:12px}",
-    ".emr-show .poster::after{content:'';position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 38%);mix-blend-mode:screen}",
-    ".emr-show .poster:hover{box-shadow:0 30px 50px rgba(10,40,20,.38)}",
-    ".emr-show h2{font-size:1.2rem;margin:0 0 4px} .emr-show .lines{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}",
-    ".emr-show .lines span{font-size:.8rem;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--brand-soft);color:var(--brand);box-shadow:0 2px 0 rgba(31,109,76,.25);transform:translateZ(0)}",
-    ".emr-show .lines span b{font-weight:700;color:var(--ink)}",
-    "@media (max-width:640px){.emr-show{grid-template-columns:1fr;gap:12px} .emr-show .poster{max-width:220px}}",
-    "@media (prefers-reduced-motion:reduce){.emr-show .poster{transform:none!important;transition:none}}",
-    ".emr-lightbox{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}",
-    ".emr-lightbox img{max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.5)}"
-  ].join("\n");
-  var PRODUCT_LINES = [
-    ["Granulated NPK", "17:17:17 · 20:20:0 · 12:12:12 · 20:0:10"],
-    ["Organic", "City & vermi compost · PROM · bio manure"],
-    ["NPK hand mixing", "No. 18 · 12 · 10 · 7"],
-    ["Soil conditioner", "CMS · PROM"],
-    ["Liquid pesticides", "Bristo range"],
-    ["Liquid bio", "My Humic, Amino, Flora…"]
-  ];
-  function buildShowcase() {
-    var panel = document.getElementById("panel-dashboard");
-    if (!panel || document.getElementById("emrShowcase")) return;
-    var st = document.createElement("style"); st.textContent = SHOW_CSS; document.head.appendChild(st);
-    var card = document.createElement("div");
-    card.className = "card emr-show"; card.id = "emrShowcase";
-    card.innerHTML = '<div class="stage"><div class="poster" role="button" tabindex="0" aria-label="Open the EMR Groups product poster"><img src="emr-products.jpg" alt="EMR Groups product range poster" loading="lazy"></div></div>' +
-      '<div><h2>EMR Groups · Raja Agro Industries</h2><div class="muted">Trusted agricultural solutions since 1970. Tap the poster to see it full size.</div>' +
-      '<div class="lines">' + PRODUCT_LINES.map(function (l) { return "<span><b>" + esc(l[0]) + "</b> · " + esc(l[1]) + "</span>"; }).join("") + "</div></div>";
-    panel.insertBefore(card, panel.firstChild);
-    var poster = card.querySelector(".poster"), rest = "rotateY(-16deg) rotateX(5deg)";
-    function tilt(e) {
-      var r = poster.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e;
+  // ---------- Marketing: brochures to view, download and share ----------
+  function renderMarketing() {
+    return '<div class="erp-head"><div class="ico" style="background:' + PAGES.marketing.color + '">' + svg(MARKETING_ICON) + '</div>' +
+      '<div class="grow"><h2>Marketing</h2><div class="muted">Brochures to show, download, print or send to dealers and customers.</div></div></div>' +
+      '<div class="mk-grid">' + BROCHURES.map(function (b, i) {
+        return '<div class="card mk-card"><div class="mk-stage"><div class="mk-poster" data-mk="view" data-i="' + i + '" role="button" tabindex="0" aria-label="View ' + esc(b.title) + '"><img src="' + esc(b.file) + '" alt="' + esc(b.title) + '" loading="lazy"></div></div>' +
+          '<div class="mk-body"><h3>' + esc(b.title) + '</h3><div class="muted">' + esc(b.sub) + '</div><ul>' + b.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>" +
+          '<div class="mk-btns"><a class="btn btn-primary" href="' + esc(b.file) + '" download="' + esc(b.title.replace(/\s+/g, "_")) + '.jpg">Download image</a>' +
+          '<button type="button" class="btn btn-ghost" data-mk="pdf" data-i="' + i + '">Download PDF</button>' +
+          (navigator.share ? '<button type="button" class="btn btn-ghost" data-mk="share" data-i="' + i + '">Share</button>' : "") +
+          '<button type="button" class="btn btn-ghost" data-mk="view" data-i="' + i + '">View full size</button></div></div></div>';
+      }).join("") + "</div>" +
+      '<p class="muted" style="font-size:.8rem">To add another brochure, send the file to Claude and it will appear here.</p>';
+  }
+  function wireMarketing(root) {
+    root.querySelectorAll(".mk-poster").forEach(tilt3d);
+    root.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-mk]"); if (!b || !root.contains(b)) return;
+      var br = BROCHURES[+b.getAttribute("data-i")], act = b.getAttribute("data-mk");
+      if (act === "view") {
+        var lb = document.createElement("div"); lb.className = "emr-lightbox";
+        lb.innerHTML = '<img src="' + esc(br.file) + '" alt="">';
+        lb.addEventListener("click", function () { lb.remove(); });
+        document.body.appendChild(lb);
+      } else if (act === "pdf") {
+        var img = new Image();
+        img.onload = function () {
+          var J = window.jspdf && window.jspdf.jsPDF;
+          if (!J) { window.open(br.file, "_blank"); return; }
+          var w = 210, h = w * img.naturalHeight / img.naturalWidth;
+          var pdf = new J({ unit: "mm", format: [w, h] });
+          pdf.addImage(img, "JPEG", 0, 0, w, h);
+          pdf.save(br.title.replace(/\s+/g, "_") + ".pdf");
+        };
+        img.src = br.file;
+      } else if (act === "share") {
+        fetch(br.file).then(function (r) { return r.blob(); }).then(function (blob) {
+          var f = new File([blob], br.title.replace(/\s+/g, "_") + ".jpg", { type: "image/jpeg" });
+          var data = { title: br.title, text: br.title + " · EMR Groups" };
+          if (navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
+          return navigator.share(data);
+        }).catch(function () {});
+      }
+    });
+  }
+  function tilt3d(el) {
+    function mv(e) {
+      var r = el.getBoundingClientRect(), pt = e.touches ? e.touches[0] : e;
       var x = (pt.clientX - r.left) / r.width - 0.5, y = (pt.clientY - r.top) / r.height - 0.5;
-      poster.style.transform = "rotateY(" + (x * 22).toFixed(1) + "deg) rotateX(" + (-y * 18).toFixed(1) + "deg) scale(1.03)";
+      el.style.transform = "rotateY(" + (x * 20).toFixed(1) + "deg) rotateX(" + (-y * 16).toFixed(1) + "deg) scale(1.03)";
     }
-    poster.addEventListener("mousemove", tilt);
-    poster.addEventListener("mouseleave", function () { poster.style.transform = rest; });
-    poster.addEventListener("touchmove", tilt, { passive: true });
-    poster.addEventListener("touchend", function () { poster.style.transform = rest; });
-    function open() {
-      var lb = document.createElement("div"); lb.className = "emr-lightbox";
-      lb.innerHTML = '<img src="emr-products.jpg" alt="EMR Groups product range poster">';
-      lb.addEventListener("click", function () { lb.remove(); });
-      document.addEventListener("keydown", function k(ev) { if (ev.key === "Escape") { lb.remove(); document.removeEventListener("keydown", k); } });
-      document.body.appendChild(lb);
-    }
-    poster.addEventListener("click", open);
-    poster.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    function out() { el.style.transform = ""; }
+    el.addEventListener("mousemove", mv); el.addEventListener("mouseleave", out);
+    el.addEventListener("touchmove", mv, { passive: true }); el.addEventListener("touchend", out);
   }
 
+  // ---------- Dashboard: animated 3D command centre ----------
+  var MAGIC_CSS = [
+    ".mk-grid{display:grid;gap:18px} .mk-card{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:26px;align-items:center}",
+    ".mk-stage{perspective:900px;display:flex;justify-content:center;padding:6px 0}",
+    ".mk-poster{width:100%;max-width:270px;border-radius:10px;cursor:zoom-in;transform:rotateY(-14deg) rotateX(4deg);transition:transform .25s ease-out;box-shadow:16px 20px 34px rgba(10,40,20,.3);position:relative}",
+    ".mk-poster img{display:block;width:100%;border-radius:10px} .mk-poster::after{content:'';position:absolute;inset:0;border-radius:10px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.35),rgba(255,255,255,0) 40%)}",
+    ".mk-body h3{margin:0 0 3px;font-size:1.1rem} .mk-body ul{margin:10px 0 14px;padding-left:18px;font-size:.85rem;color:var(--ink-2);line-height:1.7} .mk-btns{display:flex;gap:8px;flex-wrap:wrap} .mk-btns a.btn{text-decoration:none}",
+    "@media (max-width:640px){.mk-card{grid-template-columns:1fr} .mk-poster{max-width:220px}}",
+    ".emr-lightbox{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out} .emr-lightbox img{max-width:100%;max-height:100%;border-radius:10px}",
+
+    ".mg-hero{position:relative;overflow:hidden;border-radius:16px;margin-bottom:18px;padding:22px 24px 24px;color:#eaf6ef;background:linear-gradient(135deg,#0b2a1d 0%,#14452f 45%,#0f3a4a 100%);box-shadow:0 18px 40px rgba(8,30,20,.28);isolation:isolate}",
+    ".mg-hero .aur{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55;z-index:-1;animation:mgFloat 14s ease-in-out infinite alternate}",
+    ".mg-hero .a1{width:340px;height:340px;left:-80px;top:-140px;background:#2fbf7f} .mg-hero .a2{width:300px;height:300px;right:-60px;top:-120px;background:#2a7fd0;animation-delay:-5s} .mg-hero .a3{width:260px;height:260px;left:40%;bottom:-170px;background:#f2c14e;opacity:.35;animation-delay:-9s}",
+    "@keyframes mgFloat{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,25px) scale(1.12)}100%{transform:translate(-30px,10px) scale(.95)}}",
+    ".mg-hero .floor{position:absolute;left:-50%;right:-50%;bottom:-40%;height:85%;z-index:-1;transform:perspective(420px) rotateX(62deg);background-image:linear-gradient(rgba(140,255,200,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(140,255,200,.18) 1px,transparent 1px);background-size:44px 44px;animation:mgGrid 3.5s linear infinite;mask-image:linear-gradient(to top,#000 10%,transparent 85%);-webkit-mask-image:linear-gradient(to top,#000 10%,transparent 85%)}",
+    "@keyframes mgGrid{to{background-position:0 44px}}",
+    ".mg-hero .dots i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bfffe0;box-shadow:0 0 8px #bfffe0;opacity:0;z-index:-1;animation:mgRise 7s linear infinite}",
+    "@keyframes mgRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-220px);opacity:0}}",
+    ".mg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}",
+    ".mg-top h2{margin:0;font-size:1.45rem;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)} .mg-top .sub{font-size:.82rem;color:rgba(234,246,239,.75);margin-top:3px}",
+    ".mg-live{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)} .mg-live b{width:7px;height:7px;border-radius:50%;background:#4ef0a0;box-shadow:0 0 0 0 rgba(78,240,160,.7);animation:mgPulse 1.8s infinite}",
+    "@keyframes mgPulse{70%{box-shadow:0 0 0 9px rgba(78,240,160,0)}100%{box-shadow:0 0 0 0 rgba(78,240,160,0)}}",
+    ".mg-stage{perspective:1100px;margin-top:20px} .mg-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;transform-style:preserve-3d;transition:transform .2s ease-out}",
+    ".mg-card{position:relative;border-radius:14px;padding:14px 16px 15px;background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 14px 28px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.25);transform:translateZ(0);animation:mgIn .8s cubic-bezier(.2,.8,.3,1) both;transition:transform .25s}",
+    ".mg-card:nth-child(2){animation-delay:.08s}.mg-card:nth-child(3){animation-delay:.16s}.mg-card:nth-child(4){animation-delay:.24s}",
+    ".mg-card:hover{transform:translateZ(30px) translateY(-4px)}",
+    "@keyframes mgIn{from{opacity:0;transform:translateY(24px) rotateX(-25deg)}to{opacity:1;transform:none}}",
+    ".mg-card .l{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(234,246,239,.7)} .mg-card .v{font-size:1.45rem;font-weight:700;color:#fff;margin-top:6px;font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".mg-card .glow{position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--g),transparent);opacity:.9}",
+    ".mg-card.ring{display:flex;align-items:center;gap:12px} .mg-card.ring svg{width:58px;height:58px;flex:none;transform:rotate(-90deg)} .mg-card.ring circle{fill:none;stroke-width:7} .mg-card.ring .bg{stroke:rgba(255,255,255,.15)} .mg-card.ring .fg{stroke:url(#mgRingGrad);stroke-linecap:round;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.3,1)}",
+    ".mg-launch{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}",
+    ".mg-launch button{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#eaf6ef;border-radius:10px;padding:7px 12px 7px 7px;font:600 .8rem 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;transition:transform .2s,background .2s}",
+    ".mg-launch button:hover{transform:translateY(-3px);background:rgba(255,255,255,.16)}",
+    ".mg-launch .t{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 2px 4px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)} .mg-launch svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
+    "@media (max-width:900px){.mg-hero{padding:18px 16px 18px} .mg-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .mg-card{padding:12px} .mg-card .v{font-size:1.1rem} .mg-card.ring{gap:8px} .mg-card.ring svg{width:40px;height:40px} .mg-card .l{font-size:.6rem;letter-spacing:.06em}}",
+    /* the dashboard below the hero: 3D entrance and hover depth */
+    "#dashboardContent{perspective:1400px}",
+    "#dashboardContent .kpi{transition:transform .25s,box-shadow .25s;transform-style:preserve-3d}",
+    "#dashboardContent .kpi:hover{transform:translateY(-4px) rotateX(6deg);box-shadow:0 16px 28px rgba(20,40,30,.16)}",
+    "#dashboardContent .card{transition:transform .3s,box-shadow .3s} #dashboardContent .card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(20,40,30,.14)}",
+    "#dashboardContent.mg-anim .kpi,#dashboardContent.mg-anim .card{animation:mgIn .7s cubic-bezier(.2,.8,.3,1) both}",
+    "#dashboardContent.mg-anim .kpi:nth-child(2){animation-delay:.05s}#dashboardContent.mg-anim .kpi:nth-child(3){animation-delay:.1s}#dashboardContent.mg-anim .kpi:nth-child(4){animation-delay:.15s}#dashboardContent.mg-anim .kpi:nth-child(5){animation-delay:.2s}#dashboardContent.mg-anim .kpi:nth-child(6){animation-delay:.25s}#dashboardContent.mg-anim .kpi:nth-child(7){animation-delay:.3s}#dashboardContent.mg-anim .kpi:nth-child(8){animation-delay:.35s}",
+    "#dashboardContent.mg-anim .card{animation-delay:.3s}",
+    "#dashboardContent.mg-anim svg rect[rx='3']{transform-box:fill-box;transform-origin:50% 100%;animation:mgBarY 1s cubic-bezier(.2,.8,.3,1) .35s both}",
+    "#dashboardContent.mg-anim svg rect[rx='4']{transform-box:fill-box;transform-origin:0 50%;animation:mgBarX 1s cubic-bezier(.2,.8,.3,1) .45s both}",
+    "@keyframes mgBarY{from{transform:scaleY(0)}} @keyframes mgBarX{from{transform:scaleX(0)}}",
+    "#dashboardContent.mg-anim svg polyline{stroke-dasharray:1;stroke-dashoffset:1;animation:mgDraw 1.6s ease .6s forwards}",
+    "@keyframes mgDraw{to{stroke-dashoffset:0}}",
+    "@media (prefers-reduced-motion:reduce){.mg-hero *,#dashboardContent *{animation:none!important}}"
+  ].join("\n");
+
+  function parseMoney(t) {
+    var neg = /-/.test(t), n = Number(String(t).replace(/[^\d.]/g, ""));
+    return isNaN(n) ? null : (neg ? -n : n);
+  }
+  function countTo(el, to, fmt) {
+    var from = Number(el.getAttribute("data-v")) || 0;
+    el.setAttribute("data-v", to);
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to); return; }
+    var t0 = performance.now(), dur = 1300;
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"; }
+
+  function buildMagic() {
+    var panel = document.getElementById("panel-dashboard"), content = document.getElementById("dashboardContent");
+    if (!panel || !content || document.getElementById("mgHero")) return;
+    var st = document.createElement("style"); st.textContent = MAGIC_CSS; document.head.appendChild(st);
+    var dots = ""; for (var i = 0; i < 14; i++) dots += '<i style="left:' + (5 + Math.random() * 90).toFixed(1) + "%;bottom:" + (Math.random() * 30).toFixed(1) + "%;animation-delay:-" + (Math.random() * 7).toFixed(2) + 's"></i>';
+    var launch = MODULES.map(function (m, i) { var c = [["#4a90d9", "#235d97"], ["#e2a04a", "#a7661c"], ["#f2c230", "#b9820c"], ["#2bb3a6", "#137a70"]][i]; return [m.key, m.label, m.icon, c[0], c[1]]; })
+      .concat([["marketing", "Brochures", MARKETING_ICON, "#e0609a", "#a3306a"]]);
+    var hero = document.createElement("div");
+    hero.className = "mg-hero"; hero.id = "mgHero";
+    hero.innerHTML = '<span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span><div class="floor"></div><div class="dots">' + dots + "</div>" +
+      '<div class="mg-top"><div><h2 id="mgGreet">' + greeting() + '</h2><div class="sub" id="mgSub"></div></div><span class="mg-live"><b></b>Live data</span></div>' +
+      '<div class="mg-stage"><div class="mg-cards" id="mgCards">' +
+      '<div class="mg-card" style="--g:#4ef0a0"><div class="l">Total sales</div><div class="v" id="mgSales">–</div><span class="glow"></span></div>' +
+      '<div class="mg-card" style="--g:#6fb8ff"><div class="l">Collected</div><div class="v" id="mgColl">–</div><span class="glow"></span></div>' +
+      '<div class="mg-card" style="--g:#ff8a9e"><div class="l">Outstanding</div><div class="v" id="mgOut">–</div><span class="glow"></span></div>' +
+      '<div class="mg-card ring" style="--g:#f2c14e"><svg viewBox="0 0 64 64"><defs><linearGradient id="mgRingGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ef0a0"/><stop offset="1" stop-color="#f2c14e"/></linearGradient></defs><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" id="mgRing" cx="32" cy="32" r="26" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><div><div class="l">Collection ratio</div><div class="v" id="mgRatio">–</div></div><span class="glow"></span></div>' +
+      '</div></div><div class="mg-launch">' + launch.map(function (l) { return '<button type="button" data-mg-go="' + l[0] + '" style="--c1:' + l[3] + ";--c2:" + l[4] + '"><span class="t">' + svg(l[2]) + "</span>" + esc(l[1]) + "</button>"; }).join("") + "</div>";
+    panel.insertBefore(hero, content);
+    var d = new Date();
+    document.getElementById("mgSub").textContent = "EMR Groups command centre · " + d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    hero.addEventListener("click", function (e) { var b = e.target.closest("[data-mg-go]"); if (b) openModule(b.getAttribute("data-mg-go"), true); });
+
+    // parallax: the glass cards lean toward the pointer
+    var cards = document.getElementById("mgCards");
+    hero.addEventListener("mousemove", function (e) {
+      var r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      cards.style.transform = "rotateY(" + (x * 10).toFixed(2) + "deg) rotateX(" + (-y * 8).toFixed(2) + "deg)";
+    });
+    hero.addEventListener("mouseleave", function () { cards.style.transform = ""; });
+
+    // mirror the dashboard's own numbers into the hero, counting up
+    var lastSig = "";
+    function sync() {
+      var kp = content.querySelectorAll(".kpi");
+      var get = function (i) { var v = kp[i] && kp[i].querySelector(".value"); return v ? v.textContent : ""; };
+      var sig = get(0) + "|" + get(1) + "|" + get(2) + "|" + get(3);
+      if (sig === lastSig) return; lastSig = sig;
+      if (!kp.length) { ["mgSales", "mgColl", "mgOut", "mgRatio"].forEach(function (id) { document.getElementById(id).textContent = "–"; }); return; }
+      [["mgSales", 0], ["mgColl", 1], ["mgOut", 2]].forEach(function (p) { var n = parseMoney(get(p[1])); if (n !== null) countTo(document.getElementById(p[0]), n, inr); });
+      var ratio = parseMoney(get(3));
+      if (ratio !== null) {
+        countTo(document.getElementById("mgRatio"), ratio, function (v) { return v.toFixed(1) + "%"; });
+        document.getElementById("mgRing").setAttribute("stroke-dashoffset", (163.4 * (1 - Math.max(0, Math.min(100, ratio)) / 100)).toFixed(1));
+      }
+    }
+    // play the 3D entrance when the dashboard first fills and whenever it is reopened
+    var played = false;
+    function play() { content.querySelectorAll("svg polyline").forEach(function (pl) { pl.setAttribute("pathLength", "1"); }); content.classList.remove("mg-anim"); void content.offsetWidth; content.classList.add("mg-anim"); clearTimeout(play.t); play.t = setTimeout(function () { content.classList.remove("mg-anim"); }, 2600); }
+    if (window.MutationObserver) new MutationObserver(function () {
+      sync();
+      if (!played && content.querySelector(".kpi")) { played = true; play(); }
+    }).observe(content, { childList: true, subtree: true, characterData: true });
+    document.addEventListener("click", function (e) {
+      if (e.target.closest('[data-go="dashboard"], .tab-btn[data-tab="dashboard"]')) { setTimeout(function () { sync(); play(); }, 30); }
+    });
+    sync();
+  }
   // ---------- start ----------
   function start() {
-    buildShowcase();
+    buildMagic();
     if (!buildShell()) return;
     var m = /^#erp-([a-z]+)/.exec(location.hash);
     if (m && modByKey(m[1])) {
