@@ -417,7 +417,10 @@
   var SIDE_CSS = [
     ".emr-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:60;display:flex;flex-direction:column;overflow:hidden;color:#cfe0d6;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(180deg,#123527 0%,#0e2a1f 100%);box-shadow:1px 0 0 rgba(0,0,0,.25),4px 0 18px rgba(8,30,20,.18);transition:width .2s ease,transform .25s ease}",
     ".emr-side .head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)}",
-    ".emr-side .head img{width:34px;height:34px;border-radius:8px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(255,214,120,.45)}",
+    ".emr-side .head .logo3d{width:40px;height:40px;flex:none;perspective:300px;display:block}",
+    ".emr-side .head .logo3d img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 2px #e8b84a,0 0 0 3px #8a6414,0 0 12px rgba(242,193,78,.5),0 4px 8px rgba(0,0,0,.45);animation:sideLogo 5s ease-in-out infinite}",
+    "@keyframes sideLogo{0%,100%{transform:rotateY(-16deg) translateY(0)}50%{transform:rotateY(16deg) translateY(-2px)}}",
+    "html[data-side-mini] .emr-side .head .logo3d{width:36px;height:36px}",
     ".emr-side .head b{display:block;font-size:.92rem;font-weight:700;color:#fff;letter-spacing:.01em} .emr-side .head small{display:block;font-size:.64rem;color:rgba(207,224,214,.6);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}",
     ".emr-side .find{padding:10px 12px 4px} .emr-side .find input{width:100%;box-sizing:border-box;font-family:inherit;font-size:.78rem;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 9px;outline:none} .emr-side .find input::placeholder{color:rgba(207,224,214,.5)} .emr-side .find input:focus{border-color:rgba(255,214,120,.6);background:rgba(255,255,255,.1)}",
     ".emr-side .scroll{flex:1;overflow-y:auto;padding:2px 8px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}",
@@ -536,7 +539,7 @@
     var logo = document.querySelector(".logo-badge");
     var side = document.createElement("nav");
     side.className = "emr-side"; side.setAttribute("aria-label", "Main menu");
-    var html = '<div class="head">' + (logo ? '<img src="' + logo.getAttribute("src") + '" alt="">' : "") + "<div><b>EMR Groups</b><small>Business suite</small></div></div>" +
+    var html = '<div class="head">' + '<span class="logo3d"><img src="emr-logo-3d.png" alt=""></span>' + "<div><b>EMR Groups</b><small>Business suite</small></div></div>" +
       '<div class="find"><input type="search" id="emrSideFind" placeholder="Find a page…" aria-label="Find a page"></div><div class="scroll">';
     SIDE_MENU.forEach(function (g) {
       html += '<div class="grp">' + esc(g[0]) + "</div>";
