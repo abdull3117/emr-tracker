@@ -1030,7 +1030,19 @@
     "@keyframes mgGrid{to{background-position:0 44px}}",
     ".mg-hero .dots i{position:absolute;width:3px;height:3px;border-radius:50%;background:#bfffe0;box-shadow:0 0 8px #bfffe0;opacity:0;z-index:-1;animation:mgRise 7s linear infinite}",
     "@keyframes mgRise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-220px);opacity:0}}",
-    ".mg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}",
+    ".mg-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-right:150px;min-height:92px}",
+    ".mg-logo{position:absolute;right:30px;top:16px;width:104px;height:104px;perspective:600px;z-index:1;cursor:pointer}",
+    ".mg-logo .spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:mgLogoFloat 6s ease-in-out infinite}",
+    ".mg-logo img{width:100%;height:100%;display:block;border-radius:50%;box-shadow:0 0 0 3px #e8b84a,0 0 0 5px #8a6414,0 0 0 6px rgba(255,230,160,.6),0 0 26px rgba(242,193,78,.6),0 18px 24px rgba(0,0,0,.45);backface-visibility:hidden}",
+    ".mg-logo .spin::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35),rgba(255,255,255,0) 45%);pointer-events:none}",
+    ".mg-logo .shine{position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;mix-blend-mode:overlay;animation:mgShine 4.5s ease-in-out infinite}",
+    ".mg-logo .shadow{position:absolute;left:22%;right:22%;bottom:-14px;height:10px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(5px);animation:mgShadow 6s ease-in-out infinite}",
+    ".mg-logo:hover .spin{animation:mgLogoSpin 1.2s cubic-bezier(.3,.7,.3,1)}",
+    "@keyframes mgLogoFloat{0%,100%{transform:translateY(0) rotateY(-18deg) rotateX(6deg)}50%{transform:translateY(-10px) rotateY(18deg) rotateX(-4deg)}}",
+    "@keyframes mgLogoSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}",
+    "@keyframes mgShadow{0%,100%{transform:scaleX(1);opacity:.55}50%{transform:scaleX(.75);opacity:.3}}",
+    "@keyframes mgShine{0%,60%{background-position:150% 0}100%{background-position:-50% 0}}",
+    "@media (max-width:900px){.mg-top{padding-right:92px;min-height:80px} .mg-logo{width:70px;height:70px;right:16px;top:16px}}",
     ".mg-top h2{margin:0;font-size:1.45rem;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)} .mg-top .sub{font-size:.82rem;color:rgba(234,246,239,.75);margin-top:3px}",
     ".mg-live{display:inline-flex;align-items:center;gap:6px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)} .mg-live b{width:7px;height:7px;border-radius:50%;background:#4ef0a0;box-shadow:0 0 0 0 rgba(78,240,160,.7);animation:mgPulse 1.8s infinite}",
     "@keyframes mgPulse{70%{box-shadow:0 0 0 9px rgba(78,240,160,0)}100%{box-shadow:0 0 0 0 rgba(78,240,160,0)}}",
@@ -1090,6 +1102,7 @@
     var hero = document.createElement("div");
     hero.className = "mg-hero"; hero.id = "mgHero";
     hero.innerHTML = '<span class="aur a1"></span><span class="aur a2"></span><span class="aur a3"></span><div class="floor"></div><div class="dots">' + dots + "</div>" +
+      '<div class="mg-logo" title="EMR Groups · since 1970"><div class="spin"><img src="emr-logo-3d.png" alt="EMR Groups logo"></div><span class="shine"></span><span class="shadow"></span></div>' +
       '<div class="mg-top"><div><h2 id="mgGreet">' + greeting() + '</h2><div class="sub" id="mgSub"></div></div><span class="mg-live"><b></b>Live data</span></div>' +
       '<div class="mg-stage"><div class="mg-cards" id="mgCards">' +
       '<div class="mg-card" style="--g:#4ef0a0"><div class="l">Total sales</div><div class="v" id="mgSales">–</div><span class="glow"></span></div>' +
@@ -1140,9 +1153,11 @@
   // ---------- typeface: larger, more stylish text across the tracker ----------
   var FONT_CSS = [
     "html[data-erp-rail]{font-size:16px} html[data-erp-rail][data-view='compact']{font-size:15.5px} html[data-erp-rail][data-view='normal']{font-size:17px}",
-    "html[data-erp-rail] .app,html[data-erp-rail] .emr-side,html[data-erp-rail] .emr-menu-btn,html[data-erp-rail] .mg-hero,html[data-erp-rail] .mg-launch button,html[data-erp-rail] .emr-lightbox{font-family:'Plus Jakarta Sans','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important}",
+    "html[data-erp-rail] .app,html[data-erp-rail] .emr-side,html[data-erp-rail] .emr-menu-btn,html[data-erp-rail] .mg-hero,html[data-erp-rail] .mg-launch button,html[data-erp-rail] .emr-lightbox{font-family:'Poppins','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important}",
     "html[data-erp-rail] .app input,html[data-erp-rail] .app select,html[data-erp-rail] .app button,html[data-erp-rail] .app textarea{font-family:inherit}",
     "html[data-erp-rail] .card h2{font-size:1.12rem;font-weight:700;letter-spacing:-.01em}",
+    /* display face for headings and big numbers */
+    "html[data-erp-rail] .mg-top h2,html[data-erp-rail] .emr-crumb b,html[data-erp-rail] .card h2,html[data-erp-rail] .kpi .value,html[data-erp-rail] .mg-card .v,html[data-erp-rail] .emr-side .head b,html[data-erp-rail] .erp-head h2,html[data-erp-rail] .mk-body h3{font-family:'Righteous','Poppins',sans-serif!important;font-weight:400!important;letter-spacing:.01em!important}",
     "html[data-erp-rail] .kpi .label{font-size:.7rem;font-weight:600;letter-spacing:.06em}",
     "html[data-erp-rail] .kpi .value,html[data-erp-rail][data-view='compact'] .kpi .value{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}",
     "html[data-erp-rail] .kpi-row,html[data-erp-rail][data-view='compact'] .kpi-row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}",
@@ -1157,7 +1172,7 @@
     if (document.getElementById("emrFont")) return;
     var pc = document.createElement("link"); pc.rel = "preconnect"; pc.href = "https://fonts.gstatic.com"; pc.crossOrigin = ""; document.head.appendChild(pc);
     var l = document.createElement("link"); l.id = "emrFont"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap";
+    l.href = "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Righteous&display=swap";
     document.head.appendChild(l);
   }
 
