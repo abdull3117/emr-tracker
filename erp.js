@@ -382,24 +382,6 @@
 
   // ---------- UI shell ----------
   var CSS = [
-    ".erp-rail{position:fixed;left:0;top:0;bottom:0;width:64px;z-index:50;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;background:var(--surface);border-right:1px solid var(--border);box-shadow:var(--shadow)}",
-    ".erp-rail button{position:relative;width:46px;height:46px;border-radius:12px;border:none;background:transparent;color:var(--ink-2);cursor:pointer;display:flex;align-items:center;justify-content:center}",
-    ".erp-rail button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}",
-    ".erp-rail button:hover{background:var(--surface-2);color:var(--ink)}",
-    ".erp-rail button.active{background:var(--brand-soft);color:var(--brand)}",
-    ".erp-rail button.active::before{content:'';position:absolute;left:-9px;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--brand)}",
-    ".erp-rail button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}",
-    ".erp-rail .tip{position:absolute;left:56px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:var(--bg);font:600 .78rem/1 'IBM Plex Sans',system-ui,sans-serif;padding:7px 10px;border-radius:7px;opacity:0;pointer-events:none;transition:opacity .12s}",
-    ".erp-rail button:hover .tip,.erp-rail button:focus-visible .tip{opacity:1}",
-    ".erp-rail .sep{width:30px;height:1px;background:var(--border);margin:4px 0}",
-    ".erp-rail .lbl{display:none}",
-    "html:not([data-erp-rail]) .erp-rail{display:none}",
-    "html[data-erp-rail] body{padding-left:64px}",
-    "html[data-reviewer] .erp-rail{display:none} html[data-reviewer] body{padding-left:0}",
-    "@media (max-width:760px){.erp-rail{top:auto;right:0;width:auto;height:58px;flex-direction:row;justify-content:space-around;padding:4px 6px;border-right:none;border-top:1px solid var(--border)}",
-    " .erp-rail button{flex:1;height:50px;flex-direction:column;gap:2px} .erp-rail .tip{display:none} .erp-rail .sep{display:none} .erp-rail .lbl{display:block;font:600 .62rem/1 'IBM Plex Sans',system-ui,sans-serif}",
-    " .erp-rail button.active::before{left:20%;right:20%;top:-4px;bottom:auto;width:auto;height:3px}",
-    " html[data-erp-rail] body{padding-left:0;padding-bottom:62px}}",
     "html[data-erp] #appRoot>.panel,html[data-erp] #appRoot>nav.tabs,html[data-erp] #appRoot>.fy-bar{display:none!important}",
     "#erpRoot{display:none;margin-top:18px} html[data-erp] #erpRoot{display:block}",
     ".erp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}",
@@ -422,25 +404,170 @@
     ".erp-msg{font-size:.82rem;margin-top:8px;min-height:1em} .erp-msg.bad{color:var(--bad)} .erp-msg.good{color:var(--good)}"
   ].join("\n");
 
+  // ---------- left menu (every tracker tab + the ERP modules) ----------
+  var SIDE_CSS = [
+    ".emr-side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:60;display:flex;flex-direction:column;overflow:hidden;color:#e6f2ea;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14),transparent 60%),linear-gradient(165deg,#0f3525 0%,#1f6d4c 52%,#134a33 100%);box-shadow:8px 0 28px rgba(8,30,20,.28),inset -1px 0 0 rgba(255,255,255,.1);transition:width .22s ease,transform .25s ease}",
+    ".emr-side .head{display:flex;align-items:center;gap:11px;padding:18px 16px 14px;perspective:500px}",
+    ".emr-side .head img{width:44px;height:44px;border-radius:12px;flex:none;transform:rotateY(-14deg) rotateX(8deg);box-shadow:4px 6px 0 rgba(0,0,0,.22),0 10px 18px rgba(0,0,0,.3),0 0 0 2px rgba(255,214,120,.55);transition:transform .3s}",
+    ".emr-side .head:hover img{transform:rotateY(10deg) rotateX(-4deg) scale(1.05)}",
+    ".emr-side .head b{display:block;font-size:1.05rem;letter-spacing:.01em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)} .emr-side .head small{font-size:.7rem;color:rgba(230,242,234,.7);letter-spacing:.06em;text-transform:uppercase}",
+    ".emr-side .scroll{flex:1;overflow-y:auto;padding:4px 10px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}",
+    ".emr-side .grp{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(230,242,234,.55);margin:12px 8px 4px}",
+    ".emr-side .it{display:flex;align-items:center;gap:11px;width:100%;border:none;background:transparent;color:#e6f2ea;font-family:inherit;font-size:.86rem;font-weight:600;line-height:1.2;text-align:left;padding:4px 9px;margin:1px 0;border-radius:12px;cursor:pointer;perspective:600px;position:relative;transition:background .18s,transform .18s,box-shadow .18s,color .18s}",
+    ".emr-side .it .tile{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--c1),var(--c2));transform:rotateX(14deg) rotateY(-14deg);box-shadow:0 3px 0 rgba(0,0,0,.28),0 7px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.15);transition:transform .22s cubic-bezier(.2,.8,.3,1.4),box-shadow .22s}",
+    ".emr-side .it .tile svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}",
+    ".emr-side .it .txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+    ".emr-side .it:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}",
+    ".emr-side .it:hover .tile{transform:rotateX(0) rotateY(0) translateY(-3px) scale(1.08);box-shadow:0 6px 0 rgba(0,0,0,.22),0 12px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}",
+    ".emr-side .it:focus-visible{outline:2px solid #ffd678;outline-offset:1px}",
+    ".emr-side .it.active{background:linear-gradient(100deg,#ffffff,#eef7f1);color:#0f3525;transform:translateX(5px);box-shadow:0 2px 0 rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.3)}",
+    ".emr-side .it.active::before{content:'';position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#ffd678;box-shadow:0 0 10px #ffd678}",
+    ".emr-side .it.active .tile{transform:rotateX(0) rotateY(0) scale(1.06)}",
+    ".emr-side .badge{min-width:18px;padding:0 6px;border-radius:9px;background:#f0a830;color:#fff;font-size:.68rem;line-height:18px;text-align:center}",
+    ".emr-side .foot{padding:10px;border-top:1px solid rgba(255,255,255,.1)}",
+    ".emr-side .foot .it{font-size:.78rem;color:rgba(230,242,234,.8)} .emr-side .foot .tile{width:26px;height:26px;--c1:#3c7d60;--c2:#24553f}",
+    "html[data-side-mini] .emr-side{width:76px} html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div,html[data-side-mini] .emr-side .badge{display:none}",
+    "html[data-side-mini] .emr-side .it{justify-content:center;padding:7px 0} html[data-side-mini] .emr-side .grp+.it{margin-top:10px} html[data-side-mini] .emr-side .head{justify-content:center;padding:18px 0 10px}",
+    "html[data-side-mini] .emr-side .foot .tile svg{transform:scaleX(-1)}",
+    "html:not([data-erp-rail]) .emr-side,.emr-menu-btn,.emr-side-back{display:none}",
+    "html[data-erp-rail] body{padding-left:250px;transition:padding .22s} html[data-erp-rail][data-side-mini] body{padding-left:76px}",
+    "html[data-erp-rail]:not([data-reviewer]) #appRoot>nav.tabs{display:none!important}",
+    "html[data-reviewer] .emr-side,html[data-reviewer] .emr-menu-btn{display:none!important} html[data-reviewer] body{padding-left:0!important}",
+    "@media (max-width:900px){",
+    " html[data-erp-rail] body,html[data-erp-rail][data-side-mini] body{padding-left:0;padding-bottom:76px}",
+    " .emr-side,html[data-side-mini] .emr-side{width:270px;transform:translateX(-105%)} html[data-side-open] .emr-side{transform:none}",
+    " html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div{display:revert} html[data-side-mini] .emr-side .it{justify-content:flex-start;padding:6px 9px}",
+    " .emr-side .foot{display:none}",
+    " html[data-erp-rail] .emr-menu-btn{display:flex;position:fixed;left:14px;bottom:14px;z-index:59;align-items:center;gap:9px;border:none;border-radius:999px;padding:10px 18px 10px 12px;color:#fff;font:700 .9rem/1 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;background:linear-gradient(145deg,#2a8a60,#145236);box-shadow:0 4px 0 #0c3322,0 12px 24px rgba(8,30,20,.4),inset 0 1px 0 rgba(255,255,255,.35)}",
+    " .emr-menu-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c3322,0 6px 12px rgba(8,30,20,.4)}",
+    " .emr-menu-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}",
+    " html[data-side-open] .emr-side-back{display:block;position:fixed;inset:0;z-index:58;background:rgba(5,20,12,.45);backdrop-filter:blur(2px)}",
+    "}",
+    "@media (prefers-reduced-motion:reduce){.emr-side .it,.emr-side .it .tile,.emr-side{transition:none}}"
+  ].join("\n");
+
+  var I = {
+    home: '<path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/>',
+    sales: '<path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/>',
+    receipts: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    purchases: '<path d="M3 4h2l2.5 11h10L20 8H7"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+    payments: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>',
+    expenses: '<circle cx="12" cy="12" r="8"/><path d="M9 9h6M9 12h6M12 12l-3 4"/>',
+    cashbook: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+    attendance: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11l2 2 4-4"/>',
+    production: '<path d="M3 20V10l5 3V10l5 3V6l8 4v10z"/><path d="M7 17h2M12 17h2M17 17h2"/>',
+    batchbook: '<path d="M4 5h7v14H4zM13 5h7v14h-7z"/><path d="M6.5 9h2M15.5 9h2"/>',
+    prodexp: '<path d="M12 3v18"/><path d="M16 7H10a2.5 2.5 0 0 0 0 5h4a2.5 2.5 0 0 1 0 5H8"/>',
+    officers: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="M12 13l1 3-1 1-1-1z"/>',
+    audit: '<path d="M12 4v16M5 8h14"/><path d="M5 8l-2.5 6a3 3 0 0 0 5 0zM19 8l-2.5 6a3 3 0 0 0 5 0z"/>',
+    ledger: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6M9 15h4"/>',
+    review: '<path d="M9 11l2 2 4-4"/><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    collapse: '<path d="M15 6l-6 6 6 6"/>'
+  };
+  // [group, [tab key | "erp:<module>", label, icon, colour from, colour to]]
+  var SIDE_MENU = [
+    ["Overview", [["dashboard", "Dashboard", "home", "#34b27b", "#1b7048"]]],
+    ["Sales & money", [
+      ["sales", "Sales", "sales", "#4a90d9", "#235d97"],
+      ["receipts", "Receipts", "receipts", "#2fb3c9", "#16768a"],
+      ["purchases", "Purchases", "purchases", "#e2a04a", "#a7661c"],
+      ["payments", "Payments", "payments", "#7d7fe0", "#4346a6"],
+      ["expenses", "Expenses", "expenses", "#e0607e", "#a42e4e"],
+      ["cashbook", "Cash Book", "cashbook", "#6b6fd6", "#3a3d9c"],
+      ["ledger", "Ledger", "ledger", "#3fae85", "#1e6d50"],
+      ["audit", "Balance Reconciliation", "audit", "#d4587a", "#952f4f"]
+    ]],
+    ["Production & people", [
+      ["production", "Production", "production", "#2bb3a6", "#137a70"],
+      ["batchbook", "Production Expenses", "prodexp", "#35a89e", "#1a6e66"],
+      ["bbapp", "Batch Book", "batchbook", "#3fc0b0", "#178074"],
+      ["attendance", "Attendance", "attendance", "#26a29a", "#11665f"],
+      ["projections", "Officer Performance", "officers", "#9a7ce0", "#5d3fa6"]
+    ]],
+    ["Operations", MODULES.map(function (m, i) {
+      var c = [["#4a90d9", "#235d97"], ["#e2a04a", "#a7661c"], ["#f2c230", "#b9820c"], ["#2bb3a6", "#137a70"]][i] || ["#888", "#555"];
+      return ["erp:" + m.key, m.label, null, c[0], c[1], m.icon];
+    })],
+    ["Admin", [
+      ["review", "Manager Review", "review", "#e9a23b", "#a8650f"],
+      ["settings", "Settings", "settings", "#7d8ba0", "#46546a"]
+    ]]
+  ];
+
+  function syncSide() {
+    var key = state.module ? "erp:" + state.module : null;
+    if (!key) { var t = document.querySelector("#appRoot nav.tabs .tab-btn.active"); key = t ? t.getAttribute("data-tab") : "dashboard"; }
+    document.querySelectorAll(".emr-side [data-go]").forEach(function (b) {
+      var on = b.getAttribute("data-go") === key;
+      if (on && !b.classList.contains("active") && b.scrollIntoView) b.scrollIntoView({ block: "nearest" });
+      b.classList.toggle("active", on);
+    });
+    var src = document.getElementById("rvBadge"), dst = document.getElementById("emrSideRvBadge");
+    if (src && dst) { dst.hidden = src.hidden || !src.textContent.trim(); dst.textContent = src.textContent; }
+    var cur = document.querySelector(".emr-side [data-go].active .txt"), lbl = document.getElementById("emrMenuLabel");
+    if (lbl) lbl.textContent = cur ? cur.textContent : "Menu";
+  }
+
+  function buildSide(app) {
+    var logo = document.querySelector(".logo-badge");
+    var side = document.createElement("nav");
+    side.className = "emr-side"; side.setAttribute("aria-label", "Main menu");
+    var html = '<div class="head">' + (logo ? '<img src="' + logo.getAttribute("src") + '" alt="">' : "") + "<div><b>EMR Groups</b><small>Business suite</small></div></div><div class=\"scroll\">";
+    SIDE_MENU.forEach(function (g) {
+      html += '<div class="grp">' + esc(g[0]) + "</div>";
+      g[1].forEach(function (it) {
+        var icon = it[5] || I[it[2]];
+        html += '<button type="button" class="it" data-go="' + it[0] + '" title="' + esc(it[1]) + '" style="--c1:' + it[3] + ";--c2:" + it[4] + '"><span class="tile">' + svg(icon) + '</span><span class="txt">' + esc(it[1]) + "</span>" +
+          (it[0] === "review" ? '<span class="badge" id="emrSideRvBadge" hidden></span>' : "") + "</button>";
+      });
+    });
+    html += '</div><div class="foot"><button type="button" class="it" data-side="mini" title="Collapse or expand the menu"><span class="tile">' + svg(I.collapse) + '</span><span class="txt">Collapse menu</span></button></div>';
+    side.innerHTML = html;
+    app.appendChild(side);
+
+    var back = document.createElement("div"); back.className = "emr-side-back"; app.appendChild(back);
+    var mb = document.createElement("button"); mb.type = "button"; mb.className = "emr-menu-btn";
+    mb.innerHTML = svg(I.menu) + '<span id="emrMenuLabel">Menu</span>';
+    app.appendChild(mb);
+    function setOpen(on) { if (on) document.documentElement.setAttribute("data-side-open", ""); else document.documentElement.removeAttribute("data-side-open"); }
+    mb.addEventListener("click", function () { setOpen(true); });
+    back.addEventListener("click", function () { setOpen(false); });
+
+    try { if (localStorage.getItem("emrSideMini") === "1") document.documentElement.setAttribute("data-side-mini", ""); } catch (e) {}
+    side.addEventListener("click", function (e) {
+      if (e.target.closest("[data-side=mini]")) {
+        var on = !document.documentElement.hasAttribute("data-side-mini");
+        if (on) document.documentElement.setAttribute("data-side-mini", ""); else document.documentElement.removeAttribute("data-side-mini");
+        try { localStorage.setItem("emrSideMini", on ? "1" : "0"); } catch (e2) {}
+        return;
+      }
+      var b = e.target.closest("[data-go]"); if (!b) return;
+      var go = b.getAttribute("data-go");
+      if (go.indexOf("erp:") === 0) openModule(go.slice(4), true);
+      else {
+        openModule(null, true);
+        var t = document.querySelector('#appRoot nav.tabs .tab-btn[data-tab="' + go + '"]');
+        if (t) t.click();
+        window.scrollTo({ top: 0 });
+      }
+      setOpen(false);
+      syncSide();
+    });
+    var tabs = app.querySelector("nav.tabs");
+    if (tabs && window.MutationObserver) new MutationObserver(syncSide).observe(tabs, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ["class", "hidden"] });
+    syncSide();
+  }
+
   var HOME_ICON = '<path d="M4 20V10l8-6 8 6v10"/><path d="M9 20v-6h6v6"/>';
   function svg(path) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + "</svg>"; }
 
   function buildShell() {
-    var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
+    var st = document.createElement("style"); st.textContent = CSS + "\n" + SIDE_CSS; document.head.appendChild(st);
     var app = document.getElementById("appRoot"); if (!app) return false;
 
-    var rail = document.createElement("nav");
-    rail.className = "erp-rail"; rail.setAttribute("aria-label", "Modules");
-    var html = '<button type="button" data-erp-go="" class="active" aria-label="Accounts tracker">' + svg(HOME_ICON) + '<span class="tip">Accounts tracker</span><span class="lbl">Accounts</span></button><div class="sep"></div>';
-    MODULES.forEach(function (m) {
-      html += '<button type="button" data-erp-go="' + m.key + '" aria-label="' + esc(m.label) + '">' + svg(m.icon) + '<span class="tip">' + esc(m.label) + '</span><span class="lbl">' + esc(m.label.split(" ")[0]) + "</span></button>";
-    });
-    rail.innerHTML = html;
-    app.appendChild(rail);
-    rail.addEventListener("click", function (e) {
-      var b = e.target.closest("[data-erp-go]"); if (!b) return;
-      openModule(b.getAttribute("data-erp-go") || null, true);
-    });
+    buildSide(app);
 
     var root = document.createElement("div"); root.id = "erpRoot";
     var tabs = app.querySelector("nav.tabs");
@@ -459,17 +586,16 @@
 
   function openModule(key, push) {
     var mod = key ? modByKey(key) : null;
-    document.querySelectorAll(".erp-rail [data-erp-go]").forEach(function (b) {
-      b.classList.toggle("active", (b.getAttribute("data-erp-go") || null) === (mod ? mod.key : null));
-    });
     if (!mod) {
       document.documentElement.removeAttribute("data-erp");
       state.module = null;
+      syncSide();
       if (push && /^#erp-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
       return;
     }
     if (state.module !== mod.key) { state.module = mod.key; state.register = mod.registers[0].key; state.editing = null; state.search = ""; }
     document.documentElement.setAttribute("data-erp", mod.key);
+    syncSide();
     if (push) history.replaceState(null, "", "#erp-" + mod.key);
     window.scrollTo({ top: 0 });
     renderModule();
@@ -861,7 +987,7 @@
       (function wait() { if (db() || tries++ > 40) openModule(m[1], false); else setTimeout(wait, 150); })();
     }
     // the existing "Batch Book" deep link and tab clicks return to Accounts
-    document.addEventListener("click", function (e) { if (e.target.closest("#appRoot nav.tabs .tab-btn") && state.module) openModule(null, true); });
+    document.addEventListener("click", function (e) { if (e.target.closest("#appRoot nav.tabs .tab-btn, [data-goto-tab]") && state.module) openModule(null, true); });
   }
   window.emrErp = { open: function (k) { openModule(k, true); }, modules: MODULES };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
