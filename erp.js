@@ -1162,7 +1162,7 @@
   }
   // ---------- typeface: larger, more stylish text across the tracker ----------
   var FONT_CSS = [
-    "html[data-erp-rail]{font-size:16px} html[data-erp-rail][data-view='compact']{font-size:15.5px} html[data-erp-rail][data-view='normal']{font-size:17px}",
+    "html[data-erp-rail]{font-size:17px} html[data-erp-rail][data-view='compact']{font-size:17px} html[data-erp-rail][data-view='normal']{font-size:18.5px}",
     "html[data-erp-rail] .app,html[data-erp-rail] .emr-side,html[data-erp-rail] .emr-menu-btn,html[data-erp-rail] .mg-hero,html[data-erp-rail] .mg-launch button,html[data-erp-rail] .emr-lightbox{font-family:'Poppins','IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif!important}",
     "html[data-erp-rail] .app input,html[data-erp-rail] .app select,html[data-erp-rail] .app button,html[data-erp-rail] .app textarea{font-family:inherit}",
     "html[data-erp-rail] .card h2{font-size:1.12rem;font-weight:700;letter-spacing:-.01em}",
@@ -1172,7 +1172,10 @@
     "html[data-erp-rail] .kpi .value,html[data-erp-rail][data-view='compact'] .kpi .value{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap}",
     "html[data-erp-rail] .kpi-row,html[data-erp-rail][data-view='compact'] .kpi-row{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}",
     "html[data-erp-rail] table{font-size:.86rem} html[data-erp-rail] thead th{font-size:.7rem;font-weight:700}",
-    "html[data-erp-rail] .emr-side .it{font-size:.86rem} html[data-erp-rail] .emr-side .grp{font-size:.62rem} html[data-erp-rail] .emr-side .head b{font-size:1rem;font-weight:800}",
+    "html[data-erp-rail] .emr-side .it{font-size:.95rem;padding:7px 10px;gap:12px;border-radius:8px} html[data-erp-rail] .emr-side .it .tile{width:30px;height:30px;border-radius:8px} html[data-erp-rail] .emr-side .it .tile svg{width:17px;height:17px}",
+    "html[data-erp-rail] .emr-side .grp{font-size:.66rem;margin:14px 10px 4px} html[data-erp-rail] .emr-side .head b{font-size:1.1rem} html[data-erp-rail] .emr-side .head .logo3d{width:46px;height:46px} html[data-erp-rail] .emr-side .find input{font-size:.85rem;padding:8px 10px}",
+    "@media (min-width:901px){html[data-erp-rail] .emr-side{width:272px} html[data-erp-rail] body{padding-left:272px} html[data-erp-rail][data-side-mini] .emr-side{width:68px} html[data-erp-rail][data-side-mini] body{padding-left:68px} html[data-erp-rail][data-side-mini] .emr-side .it{padding:7px 0}}",
+    "html[data-erp-rail] .emr-side .foot .it{font-size:.82rem}",
     "html[data-erp-rail] .emr-crumb b{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}",
     "html[data-erp-rail] .mg-top h2{font-size:1.7rem;font-weight:800;letter-spacing:-.02em} html[data-erp-rail] .mg-card .v{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}",
     "html[data-erp-rail] .erp-head h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em}",
