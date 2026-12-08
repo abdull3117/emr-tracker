@@ -441,6 +441,15 @@
     "html[data-erp-rail] body{padding-left:236px;transition:padding .2s} html[data-erp-rail][data-side-mini] body{padding-left:60px}",
     "html[data-erp-rail]:not([data-reviewer]) #appRoot>nav.tabs{display:none!important}",
     "html[data-reviewer] .emr-side,html[data-reviewer] .emr-menu-btn{display:none!important} html[data-reviewer] body{padding-left:0!important}",
+    /* app shell: page fills the space beside the menu, with a top bar joined to it */
+    "html[data-erp-rail]:not([data-reviewer]) #appRoot.app{max-width:none;margin:0;padding:0 28px 60px}",
+    "html[data-erp-rail]:not([data-reviewer]) #appRoot>.topbar{position:sticky;top:0;z-index:40;margin:0 -28px 18px;padding:0 28px;min-height:61px;background:var(--surface);border-bottom:1px solid var(--border);box-shadow:0 2px 8px rgba(20,40,30,.05);flex-wrap:nowrap}",
+    "html[data-erp-rail]:not([data-reviewer]) #appRoot>.topbar .logo-badge,html[data-erp-rail]:not([data-reviewer]) #appRoot>.topbar .sub,html[data-erp-rail]:not([data-reviewer]) #appRoot>.topbar h1{display:none}",
+    ".emr-crumb{display:none} html[data-erp-rail]:not([data-reviewer]) .emr-crumb{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden}",
+    ".emr-crumb b{font-size:1.05rem;color:var(--ink);font-weight:700} .emr-crumb .sep{opacity:.5}",
+    "html[data-erp-rail]:not([data-reviewer]) #appRoot>.fy-bar{margin-top:0}",
+    "html[data-erp-rail] #dashboardContent .chart-svg{max-height:380px}",
+    "@media (max-width:900px){html[data-erp-rail]:not([data-reviewer]) #appRoot.app{padding:0 14px 60px} html[data-erp-rail]:not([data-reviewer]) #appRoot>.topbar{position:relative;margin:0 -14px 14px;padding:8px 14px;flex-wrap:wrap;min-height:0} .emr-crumb .grp-n,.emr-crumb .sep{display:none}}",
     "@media (max-width:900px){",
     " html[data-erp-rail] body,html[data-erp-rail][data-side-mini] body{padding-left:0;padding-bottom:64px}",
     " .emr-side,html[data-side-mini] .emr-side{width:260px;transform:translateX(-105%)} html[data-side-open] .emr-side{transform:none}",
@@ -515,6 +524,11 @@
     var src = document.getElementById("rvBadge"), dst = document.getElementById("emrSideRvBadge");
     if (src && dst) { dst.hidden = src.hidden || !src.textContent.trim(); dst.textContent = src.textContent; }
     var cur = document.querySelector(".emr-side [data-go].active .txt"), lbl = document.getElementById("emrMenuLabel");
+    var crumb = document.getElementById("emrCrumb"), act = document.querySelector(".emr-side [data-go].active");
+    if (crumb && act) {
+      var g = act.previousElementSibling; while (g && !g.classList.contains("grp")) g = g.previousElementSibling;
+      crumb.innerHTML = '<span class="grp-n">' + esc(g ? g.textContent : "") + '</span><span class="sep">›</span><b>' + esc(act.querySelector(".txt").textContent) + "</b>";
+    }
     if (lbl) lbl.textContent = cur ? cur.textContent : "Menu";
   }
 
@@ -545,6 +559,8 @@
         g.hidden = !any;
       });
     });
+    var brand = app.querySelector(".topbar .brand-row");
+    if (brand) { var cr = document.createElement("div"); cr.className = "emr-crumb"; cr.id = "emrCrumb"; brand.appendChild(cr); }
     var back = document.createElement("div"); back.className = "emr-side-back"; app.appendChild(back);
     var mb = document.createElement("button"); mb.type = "button"; mb.className = "emr-menu-btn";
     mb.innerHTML = svg(I.menu) + '<span id="emrMenuLabel">Menu</span>';
