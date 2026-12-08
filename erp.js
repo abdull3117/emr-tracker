@@ -406,44 +406,42 @@
 
   // ---------- left menu (every tracker tab + the ERP modules) ----------
   var SIDE_CSS = [
-    ".emr-side{position:fixed;left:0;top:0;bottom:0;width:250px;z-index:60;display:flex;flex-direction:column;overflow:hidden;color:#e6f2ea;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14),transparent 60%),linear-gradient(165deg,#0f3525 0%,#1f6d4c 52%,#134a33 100%);box-shadow:8px 0 28px rgba(8,30,20,.28),inset -1px 0 0 rgba(255,255,255,.1);transition:width .22s ease,transform .25s ease}",
-    ".emr-side .head{display:flex;align-items:center;gap:11px;padding:18px 16px 14px;perspective:500px}",
-    ".emr-side .head img{width:44px;height:44px;border-radius:12px;flex:none;transform:rotateY(-14deg) rotateX(8deg);box-shadow:4px 6px 0 rgba(0,0,0,.22),0 10px 18px rgba(0,0,0,.3),0 0 0 2px rgba(255,214,120,.55);transition:transform .3s}",
-    ".emr-side .head:hover img{transform:rotateY(10deg) rotateX(-4deg) scale(1.05)}",
-    ".emr-side .head b{display:block;font-size:1.05rem;letter-spacing:.01em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)} .emr-side .head small{font-size:.7rem;color:rgba(230,242,234,.7);letter-spacing:.06em;text-transform:uppercase}",
-    ".emr-side .scroll{flex:1;overflow-y:auto;padding:4px 10px 10px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}",
-    ".emr-side .grp{font-size:.64rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(230,242,234,.55);margin:12px 8px 4px}",
-    ".emr-side .it{display:flex;align-items:center;gap:11px;width:100%;border:none;background:transparent;color:#e6f2ea;font-family:inherit;font-size:.86rem;font-weight:600;line-height:1.2;text-align:left;padding:4px 9px;margin:1px 0;border-radius:12px;cursor:pointer;perspective:600px;position:relative;transition:background .18s,transform .18s,box-shadow .18s,color .18s}",
-    ".emr-side .it .tile{width:30px;height:30px;flex:none;border-radius:9px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,var(--c1),var(--c2));transform:rotateX(14deg) rotateY(-14deg);box-shadow:0 3px 0 rgba(0,0,0,.28),0 7px 12px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.15);transition:transform .22s cubic-bezier(.2,.8,.3,1.4),box-shadow .22s}",
-    ".emr-side .it .tile svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}",
+    ".emr-side{position:fixed;left:0;top:0;bottom:0;width:236px;z-index:60;display:flex;flex-direction:column;overflow:hidden;color:#cfe0d6;font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:linear-gradient(180deg,#123527 0%,#0e2a1f 100%);box-shadow:1px 0 0 rgba(0,0,0,.25),4px 0 18px rgba(8,30,20,.18);transition:width .2s ease,transform .25s ease}",
+    ".emr-side .head{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07)}",
+    ".emr-side .head img{width:34px;height:34px;border-radius:8px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(255,214,120,.45)}",
+    ".emr-side .head b{display:block;font-size:.92rem;font-weight:700;color:#fff;letter-spacing:.01em} .emr-side .head small{display:block;font-size:.64rem;color:rgba(207,224,214,.6);letter-spacing:.08em;text-transform:uppercase;margin-top:1px}",
+    ".emr-side .find{padding:10px 12px 4px} .emr-side .find input{width:100%;box-sizing:border-box;font-family:inherit;font-size:.78rem;color:#fff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 9px;outline:none} .emr-side .find input::placeholder{color:rgba(207,224,214,.5)} .emr-side .find input:focus{border-color:rgba(255,214,120,.6);background:rgba(255,255,255,.1)}",
+    ".emr-side .scroll{flex:1;overflow-y:auto;padding:2px 8px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}",
+    ".emr-side .grp{font-size:.6rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:rgba(207,224,214,.45);margin:10px 8px 2px}",
+    ".emr-side .it{display:flex;align-items:center;gap:9px;width:100%;border:none;background:transparent;color:#cfe0d6;font-family:inherit;font-size:.8rem;font-weight:500;line-height:1.2;text-align:left;padding:4px 8px;margin:0;border-radius:6px;cursor:pointer;position:relative;transition:background .12s,color .12s}",
+    ".emr-side .it .tile{width:22px;height:22px;flex:none;border-radius:6px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.2)}",
+    ".emr-side .it .tile svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}",
     ".emr-side .it .txt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-    ".emr-side .it:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}",
-    ".emr-side .it:hover .tile{transform:rotateX(0) rotateY(0) translateY(-3px) scale(1.08);box-shadow:0 6px 0 rgba(0,0,0,.22),0 12px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5)}",
-    ".emr-side .it:focus-visible{outline:2px solid #ffd678;outline-offset:1px}",
-    ".emr-side .it.active{background:linear-gradient(100deg,#ffffff,#eef7f1);color:#0f3525;transform:translateX(5px);box-shadow:0 2px 0 rgba(0,0,0,.18),0 10px 22px rgba(0,0,0,.3)}",
-    ".emr-side .it.active::before{content:'';position:absolute;left:-10px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:#ffd678;box-shadow:0 0 10px #ffd678}",
-    ".emr-side .it.active .tile{transform:rotateX(0) rotateY(0) scale(1.06)}",
-    ".emr-side .badge{min-width:18px;padding:0 6px;border-radius:9px;background:#f0a830;color:#fff;font-size:.68rem;line-height:18px;text-align:center}",
-    ".emr-side .foot{padding:10px;border-top:1px solid rgba(255,255,255,.1)}",
-    ".emr-side .foot .it{font-size:.78rem;color:rgba(230,242,234,.8)} .emr-side .foot .tile{width:26px;height:26px;--c1:#3c7d60;--c2:#24553f}",
-    "html[data-side-mini] .emr-side{width:76px} html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div,html[data-side-mini] .emr-side .badge{display:none}",
-    "html[data-side-mini] .emr-side .it{justify-content:center;padding:7px 0} html[data-side-mini] .emr-side .grp+.it{margin-top:10px} html[data-side-mini] .emr-side .head{justify-content:center;padding:18px 0 10px}",
+    ".emr-side .it:hover{background:rgba(255,255,255,.07);color:#fff}",
+    ".emr-side .it:focus-visible{outline:2px solid #ffd678;outline-offset:-2px}",
+    ".emr-side .it.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}",
+    ".emr-side .it.active::before{content:'';position:absolute;left:-8px;top:5px;bottom:5px;width:3px;border-radius:0 3px 3px 0;background:#f2c14e}",
+    ".emr-side .it[hidden]{display:none}",
+    ".emr-side .badge{min-width:16px;padding:0 5px;border-radius:8px;background:#e0942a;color:#fff;font-size:.64rem;line-height:16px;text-align:center}",
+    ".emr-side .foot{padding:6px 8px;border-top:1px solid rgba(255,255,255,.07)}",
+    ".emr-side .foot .it{font-size:.74rem;color:rgba(207,224,214,.7)} .emr-side .foot .tile{--c1:#2f5a46;--c2:#1f4233}",
+    "html[data-side-mini] .emr-side{width:60px} html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div,html[data-side-mini] .emr-side .badge,html[data-side-mini] .emr-side .find{display:none}",
+    "html[data-side-mini] .emr-side .it{justify-content:center;padding:7px 0} html[data-side-mini] .emr-side .grp+.it{margin-top:8px} html[data-side-mini] .emr-side .head{justify-content:center;padding:13px 0}",
     "html[data-side-mini] .emr-side .foot .tile svg{transform:scaleX(-1)}",
     "html:not([data-erp-rail]) .emr-side,.emr-menu-btn,.emr-side-back{display:none}",
-    "html[data-erp-rail] body{padding-left:250px;transition:padding .22s} html[data-erp-rail][data-side-mini] body{padding-left:76px}",
+    "html[data-erp-rail] body{padding-left:236px;transition:padding .2s} html[data-erp-rail][data-side-mini] body{padding-left:60px}",
     "html[data-erp-rail]:not([data-reviewer]) #appRoot>nav.tabs{display:none!important}",
     "html[data-reviewer] .emr-side,html[data-reviewer] .emr-menu-btn{display:none!important} html[data-reviewer] body{padding-left:0!important}",
     "@media (max-width:900px){",
-    " html[data-erp-rail] body,html[data-erp-rail][data-side-mini] body{padding-left:0;padding-bottom:76px}",
-    " .emr-side,html[data-side-mini] .emr-side{width:270px;transform:translateX(-105%)} html[data-side-open] .emr-side{transform:none}",
-    " html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div{display:revert} html[data-side-mini] .emr-side .it{justify-content:flex-start;padding:6px 9px}",
-    " .emr-side .foot{display:none}",
-    " html[data-erp-rail] .emr-menu-btn{display:flex;position:fixed;left:14px;bottom:14px;z-index:59;align-items:center;gap:9px;border:none;border-radius:999px;padding:10px 18px 10px 12px;color:#fff;font:700 .9rem/1 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;background:linear-gradient(145deg,#2a8a60,#145236);box-shadow:0 4px 0 #0c3322,0 12px 24px rgba(8,30,20,.4),inset 0 1px 0 rgba(255,255,255,.35)}",
-    " .emr-menu-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0c3322,0 6px 12px rgba(8,30,20,.4)}",
-    " .emr-menu-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}",
-    " html[data-side-open] .emr-side-back{display:block;position:fixed;inset:0;z-index:58;background:rgba(5,20,12,.45);backdrop-filter:blur(2px)}",
+    " html[data-erp-rail] body,html[data-erp-rail][data-side-mini] body{padding-left:0;padding-bottom:64px}",
+    " .emr-side,html[data-side-mini] .emr-side{width:260px;transform:translateX(-105%)} html[data-side-open] .emr-side{transform:none}",
+    " html[data-side-mini] .emr-side .txt,html[data-side-mini] .emr-side .grp,html[data-side-mini] .emr-side .head div,html[data-side-mini] .emr-side .find{display:revert} html[data-side-mini] .emr-side .it{justify-content:flex-start;padding:7px 8px}",
+    " .emr-side .it{padding:7px 8px;font-size:.86rem} .emr-side .foot{display:none}",
+    " html[data-erp-rail] .emr-menu-btn{display:flex;position:fixed;left:12px;bottom:12px;z-index:59;align-items:center;gap:8px;border:none;border-radius:8px;padding:9px 14px 9px 11px;color:#fff;font:600 .84rem/1 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;background:#123527;box-shadow:0 2px 0 #071a12,0 8px 18px rgba(8,30,20,.35)}",
+    " .emr-menu-btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}",
+    " html[data-side-open] .emr-side-back{display:block;position:fixed;inset:0;z-index:58;background:rgba(5,20,12,.45)}",
     "}",
-    "@media (prefers-reduced-motion:reduce){.emr-side .it,.emr-side .it .tile,.emr-side{transition:none}}"
+    "@media (prefers-reduced-motion:reduce){.emr-side .it,.emr-side{transition:none}}"
   ].join("\n");
 
   var I = {
@@ -514,7 +512,8 @@
     var logo = document.querySelector(".logo-badge");
     var side = document.createElement("nav");
     side.className = "emr-side"; side.setAttribute("aria-label", "Main menu");
-    var html = '<div class="head">' + (logo ? '<img src="' + logo.getAttribute("src") + '" alt="">' : "") + "<div><b>EMR Groups</b><small>Business suite</small></div></div><div class=\"scroll\">";
+    var html = '<div class="head">' + (logo ? '<img src="' + logo.getAttribute("src") + '" alt="">' : "") + "<div><b>EMR Groups</b><small>Business suite</small></div></div>" +
+      '<div class="find"><input type="search" id="emrSideFind" placeholder="Find a page…" aria-label="Find a page"></div><div class="scroll">';
     SIDE_MENU.forEach(function (g) {
       html += '<div class="grp">' + esc(g[0]) + "</div>";
       g[1].forEach(function (it) {
@@ -527,6 +526,15 @@
     side.innerHTML = html;
     app.appendChild(side);
 
+    var find = document.getElementById("emrSideFind");
+    if (find) find.addEventListener("input", function () {
+      var q = find.value.trim().toLowerCase();
+      side.querySelectorAll(".scroll .grp").forEach(function (g) {
+        var any = false, n = g.nextElementSibling;
+        while (n && !n.classList.contains("grp")) { var hit = !q || n.textContent.toLowerCase().indexOf(q) >= 0; n.hidden = !hit; any = any || hit; n = n.nextElementSibling; }
+        g.hidden = !any;
+      });
+    });
     var back = document.createElement("div"); back.className = "emr-side-back"; app.appendChild(back);
     var mb = document.createElement("button"); mb.type = "button"; mb.className = "emr-menu-btn";
     mb.innerHTML = svg(I.menu) + '<span id="emrMenuLabel">Menu</span>';
